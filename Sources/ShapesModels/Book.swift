@@ -1,9 +1,7 @@
 import Foundation
 import ShapesUtil
-import SwiftJavaAnnotations
 
 /// Shape: a Codable entity with Foundation values, a `default` (a Java keyword) and a field Java doesn't see.
-@JavaExport
 public struct Book: Codable, Hashable, Sendable, Identifiable {
   public let id: String
   public let title: String
@@ -11,7 +9,6 @@ public struct Book: Codable, Hashable, Sendable, Identifiable {
   public let genre: Genre
   public let coverURL: URL?
   public let published: Date
-  @JavaIgnore
   public let rawPayload: Data?
 
   public init(
@@ -29,12 +26,12 @@ public struct Book: Codable, Hashable, Sendable, Identifiable {
   public static let `default` = Book(id: "0", title: "Untitled")
 
   /// Shape: an optional labeled tuple.
-  public var pageRange: (first: Int64?, last: Int64?)? {
+  /// Gap: the generated Java uses a tuple class it never prints, and doesn't compile.
+  package var pageRange: (first: Int64?, last: Int64?)? {
     pages > 0 ? (first: 1, last: pages) : nil
   }
 
   /// Shape: Codable plumbing, which Kotlin doesn't need.
-  @JavaIgnore
   public static func decode(_ data: Data) throws -> Book {
     try JSONDecoder().decode(Book.self, from: data)
   }

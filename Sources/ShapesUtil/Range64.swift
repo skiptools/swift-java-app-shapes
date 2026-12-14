@@ -1,5 +1,4 @@
 import Foundation
-import SwiftJavaAnnotations
 
 /// Shape: an identifier helper whose parameters are Java keywords.
 public struct Range64: Hashable, Sendable {

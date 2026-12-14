@@ -1,5 +1,4 @@
 import Foundation
-import SwiftJavaAnnotations
 
 /// Shape: platform-specific API. Only Android builds have it.
 public enum Platform {
@@ -13,9 +12,8 @@ public enum Platform {
 
   #if os(Android)
     /// Gap: jextract extracts every `#if` branch unless given a static build configuration, and the
-    /// thunks don't keep the condition, so a macOS build sees a thunk for Android-only API.
-    @JavaIgnore
-    public static func androidOnly() -> String {
+    /// thunks don't keep the condition, so a macOS build gets a thunk for Android-only API and fails.
+    package static func androidOnly() -> String {
       "android"
     }
   #endif

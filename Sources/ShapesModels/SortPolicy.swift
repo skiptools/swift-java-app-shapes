@@ -1,10 +1,10 @@
 import Foundation
 import ShapesUtil
-import SwiftJavaAnnotations
 
 /// Shape: a case with an unlabeled closure payload. Java creates the cases, tells them apart, and calls the
 /// enum's methods; it doesn't read the closure back.
-@JavaExport
+/// Gap: the generated Java names the closure's interface differently where it declares and uses it, and
+/// doesn't compile (fixed by swiftlang/swift-java#985). This file isn't extracted (`swiftFilterExclude`).
 public enum SortPolicy {
   case custom((Book, Book) -> Bool)
   case byTitle

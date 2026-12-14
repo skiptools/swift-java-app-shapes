@@ -34,7 +34,6 @@ val swiftBuild = tasks.register<Exec>("swiftBuildAndroid") {
     )
     inputs.dir(packageDir.resolve("Sources"))
     inputs.file(packageDir.resolve("Package.swift"))
-    inputs.dir(packageDir.resolve("swift-java/Sources"))
     outputs.dirs(modules.map { generatedJava(it) })
     outputs.file(swiftBuildDir.resolve("out/Products/Debug-android-aarch64/libShapesApp.so"))
 }
@@ -72,7 +71,6 @@ android {
     sourceSets {
         named("main") {
             java.directories += modules.map { generatedJava(it).path }
-            kotlin.directories += modules.map { generatedJava(it).path }
             jniLibs.directories += layout.buildDirectory.dir("swift-jniLibs").get().asFile.path
         }
         named("androidTest") {
@@ -88,7 +86,7 @@ android {
 tasks.named("preBuild") { dependsOn(copySwiftLibraries) }
 
 dependencies {
-    implementation("org.swift.swiftkit:swiftkit-core")
+    implementation("org.swift.swiftjava:swiftkit-core:0.7.1-SNAPSHOT")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
     androidTestImplementation(kotlin("test-junit"))
     androidTestImplementation("androidx.test:runner:1.6.2")

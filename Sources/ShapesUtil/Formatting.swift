@@ -1,5 +1,4 @@
 import Foundation
-import SwiftJavaAnnotations
 
 public enum Formatting {
   /// Shape: no type annotation, inferred from the literal.
@@ -13,7 +12,6 @@ public enum Formatting {
   }
 
   /// Shape: a Foundation formatter used from Swift only. Public, but not for Java.
-  @JavaIgnore
   public static func dateFormatter() -> DateFormatter {
     let formatter = DateFormatter()
     formatter.dateStyle = .medium

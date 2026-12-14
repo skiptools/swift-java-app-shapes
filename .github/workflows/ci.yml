@@ -11,8 +11,6 @@ jobs:
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v5
-        with:
-          submodules: true
       - uses: actions/setup-java@v5
         with:
           distribution: corretto

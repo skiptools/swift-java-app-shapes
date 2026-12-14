@@ -1,9 +1,7 @@
 import Foundation
 import ShapesUtil
-import SwiftJavaAnnotations
 
 /// Shape: a hashable key used in dictionaries across modules.
-@JavaExport
 public struct ShelfID: Hashable, Sendable {
   public let rawValue: String
 
@@ -13,12 +11,12 @@ public struct ShelfID: Hashable, Sendable {
 }
 
 /// Shape: collections of entities: nested arrays, sets, optional primitive arrays.
-@JavaExport
 public struct Shelf: Sendable {
   public let id: ShelfID
   public let books: [Book]
   public let tags: Set<String>
-  public let pageCounts: [Int64]?
+  /// Gap: the generated Java returns `Optional<Long[]>` from a `long[]`, and doesn't compile.
+  package let pageCounts: [Int64]?
   /// Shape: an optional array of entities, set through the initializer and the property.
   public var featured: [Book]?
 
@@ -44,13 +42,14 @@ public struct Shelf: Sendable {
   }
 
   /// Shape: rows of entities.
-  public func sections(size: Int64) -> [[Book]] {
+  /// Gap: jextract stops with an assertion on arrays of arrays of jextracted types.
+  package func sections(size: Int64) -> [[Book]] {
     stride(from: 0, to: books.count, by: Int(size)).map {
       Array(books[$0..<min($0 + Int(size), books.count)])
     }
   }
 
-  public static func merge(_ sections: [[Book]], id: ShelfID) -> Shelf {
+  package static func merge(_ sections: [[Book]], id: ShelfID) -> Shelf {
     Shelf(id: id, books: sections.flatMap { $0 })
   }
 }

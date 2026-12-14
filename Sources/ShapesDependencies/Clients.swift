@@ -2,8 +2,10 @@ import Foundation
 import ShapesClients
 import ShapesModels
 import ShapesUtil
-import SwiftJavaAnnotations
 
+/// Gap: the Java for another module's protocol values uses that module's box classes, which aren't public,
+/// and one of the protocols isn't extracted; the Java doesn't compile. This file isn't extracted
+/// (`swiftFilterExclude`).
 public struct Clients: Sendable {
   public let search: SearchClient
   public let notifications: NotificationsClient

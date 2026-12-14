@@ -7,23 +7,25 @@ import PackageDescription
 // modules depending on each other's types, public API that isn't exported, Combine and Observation,
 // main-actor view models with callbacks. See README.md for the shapes each module holds.
 //
-// Every module uses `failOnSkippedDeclarations`: building this package checks that jextract handles
-// all of it, and that the Java and Swift it generates compile. Shapes jextract doesn't handle yet are
-// marked `@JavaIgnore` with a `// Gap:` comment.
+// It uses swift-java as an app would: from swiftlang/swift-java's main branch, with only the options
+// upstream has. Building it checks that the Java and Swift jextract generates compile. jextract skips
+// what it doesn't handle yet; README.md lists those gaps.
 
-// Apple builds use only the JNI-free `@JavaExport` markers. Android (and the Gradle build that runs the
-// Kotlin tests) sets `SWIFT_JAVA_BUILD`, which adds swift-java and the jextract plugin, as
-// swiftlang/swift-java#694 describes.
+// Apple builds don't need swift-java. Android (and the Gradle build that runs the Kotlin tests) sets
+// `SWIFT_JAVA_BUILD`, which adds swift-java and the jextract plugin, as swiftlang/swift-java#694 describes.
 let isSwiftJavaBuild = Context.environment["SWIFT_JAVA_BUILD"] != nil
 
-func module(_ name: String, dependencies: [Target.Dependency] = []) -> Target {
+// Gap: jextract's thunks for `async` functions taking a jextracted value fail Swift 6's data-race checks,
+// so modules with such functions build in Swift 5 mode.
+func module(
+  _ name: String, dependencies: [Target.Dependency] = [], languageMode: SwiftLanguageMode = .v6
+) -> Target {
   .target(
     name: name,
-    dependencies: [.product(name: "SwiftJavaAnnotations", package: "swift-java")]
-      + (isSwiftJavaBuild ? [.product(name: "SwiftJava", package: "swift-java")] : [])
+    dependencies: (isSwiftJavaBuild ? [.product(name: "SwiftJava", package: "swift-java")] : [])
       + dependencies,
     exclude: ["swift-java.config"],
-    swiftSettings: [.swiftLanguageMode(.v6)],
+    swiftSettings: [.swiftLanguageMode(languageMode)],
     plugins: isSwiftJavaBuild ? [.plugin(name: "JExtractSwiftPlugin", package: "swift-java")] : []
   )
 }
@@ -47,8 +49,7 @@ let package = Package(
     )
   ],
   dependencies: [
-    // The skip/integration branch of skiptools/swift-java, a submodule so SwiftPM and Gradle use one commit.
-    .package(name: "swift-java", path: "swift-java"),
+    .package(url: "https://github.com/swiftlang/swift-java", branch: "main"),
     // Combine's API where Combine isn't available (Android, Linux).
     .package(url: "https://github.com/OpenSwiftUIProject/OpenCombine.git", from: "0.17.0"),
   ],
@@ -64,7 +65,9 @@ let package = Package(
           condition: .when(platforms: [.android, .linux])),
       ]
     ),
-    module("ShapesDependencies", dependencies: ["ShapesClients", "ShapesModels", "ShapesUtil"]),
+    module(
+      "ShapesDependencies", dependencies: ["ShapesClients", "ShapesModels", "ShapesUtil"],
+      languageMode: .v5),
     module(
       "ShapesViewModels",
       dependencies: ["ShapesDependencies", "ShapesClients", "ShapesModels", "ShapesUtil"]),

@@ -1,16 +1,15 @@
 import Foundation
-import SwiftJavaAnnotations
 
 /// Shape: a protocol Kotlin implements whose requirements take dictionaries of `Any`, which Kotlin sees as
 /// `Map<String, Any>` and `Map<Any, Any>`.
-@JavaExport
+/// Gap: jextract skips requirements taking `[String: Any]`, so the Swift that wraps a Kotlin implementation
+/// doesn't conform to the protocol and doesn't compile. This file isn't extracted (`swiftFilterExclude`).
 public protocol AnalyticsClient: Sendable {
   func track(event: String, properties: [String: Any])
   func handlePush(_ userInfo: [AnyHashable: Any]) -> Bool
 }
 
 /// Shape: an optional dictionary of optional `Any` values, which Kotlin builds and reads as `Map<String, Any?>?`.
-@JavaExport
 public struct AnalyticsInput: @unchecked Sendable {
   public var id: String
   public var properties: [String: Any?]?
@@ -22,7 +21,6 @@ public struct AnalyticsInput: @unchecked Sendable {
 }
 
 /// Calls the analytics client Kotlin implements.
-@JavaExport
 public final class AnalyticsRecorder: @unchecked Sendable {
   private let client: any AnalyticsClient
   private var counts: [String: Int64] = [:]

@@ -1,16 +1,16 @@
 import Foundation
 import ShapesModels
 import ShapesUtil
-import SwiftJavaAnnotations
 
 /// Shape: a requirement taking a closure, so conformers must take the protocol's functional interface.
-@JavaExport
+/// Gap: with `enableJavaCallbacks`, the Swift that calls a Kotlin implementation's `onAuthError` doesn't
+/// compile; and a conformer's closure parameter gets its own Java interface, not the protocol's, so the
+/// mock's Java class doesn't compile. This file isn't extracted (`swiftFilterExclude`).
 public protocol NotificationsClient: Sendable {
   func onAuthError(_ handler: @escaping @Sendable () -> Void)
   func notify(_ message: Message)
 }
 
-@JavaExport
 public final class NotificationsClientMock: NotificationsClient, @unchecked Sendable {
   private var handlers: [@Sendable () -> Void] = []
   public private(set) var delivered: [String] = []
@@ -38,7 +38,6 @@ public final class NotificationsClientMock: NotificationsClient, @unchecked Send
 }
 
 /// Hands the notifications client Kotlin implements a Swift closure, which Kotlin calls back.
-@JavaExport
 public final class AuthMonitor: @unchecked Sendable {
   public private(set) var failures: Int64 = 0
 

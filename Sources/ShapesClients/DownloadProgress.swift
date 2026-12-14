@@ -1,7 +1,6 @@
 import Foundation
 import ShapesModels
 import ShapesUtil
-import SwiftJavaAnnotations
 
 // Combine on Apple platforms; elsewhere OpenCombine, which implements the same API.
 #if canImport(Combine)
@@ -11,13 +10,11 @@ import SwiftJavaAnnotations
 #endif
 
 /// Shape: Combine state, observed from Swift; Java reads the current value.
-@JavaExport
 public final class DownloadProgress: @unchecked Sendable {
   private let subject = CurrentValueSubject<Double, Never>(0)
 
   public init() {}
 
-  @JavaIgnore
   public var publisher: AnyPublisher<Double, Never> {
     subject.eraseToAnyPublisher()
   }

@@ -2,10 +2,8 @@ import Foundation
 import ShapesClients
 import ShapesModels
 import ShapesUtil
-import SwiftJavaAnnotations
 
 /// Shape: a generic wrapper for persisted values, used only from Swift.
-@JavaIgnore
 public final class StateValue<Value: Sendable>: @unchecked Sendable {
   public var value: Value
 
@@ -16,9 +14,9 @@ public final class StateValue<Value: Sendable>: @unchecked Sendable {
 
 /// Shape: app state with values Java reads, and one it doesn't.
 public final class AppState: @unchecked Sendable {
-  @JavaIgnore
   public let launchCount = StateValue<Int64>(0)
-  public private(set) var shelves: [ShelfID: Shelf] = [:]
+  /// Gap: see `CatalogClient.all()`.
+  package private(set) var shelves: [ShelfID: Shelf] = [:]
   public private(set) var reader: Reader?
 
   public init() {}

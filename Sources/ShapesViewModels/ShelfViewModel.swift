@@ -4,21 +4,20 @@ import ShapesClients
 import ShapesDependencies
 import ShapesModels
 import ShapesUtil
-import SwiftJavaAnnotations
 
 /// Shape: a main-actor `@Observable` view model with async loading and many kinds of callbacks.
-@JavaExport
+/// Gap: jextract's thunks call `@MainActor` API from nonisolated code, which doesn't compile
+/// (swiftlang/swift-java#961). This file isn't extracted (`swiftFilterExclude`).
 @MainActor
 @Observable
 public final class ShelfViewModel {
-  @JavaExport
   public struct Callbacks: @unchecked Sendable {
-    @JavaIgnore public let onOpen: @MainActor (Book) -> Void
-    @JavaIgnore public let onSelect: @MainActor ([Book]) -> Void
-    @JavaIgnore public let onShareLinks: @MainActor ([URL]) -> Void
-    @JavaIgnore public let onVerify: @MainActor (String?, Int64?) -> Void
-    @JavaIgnore public let onShare: @MainActor (ShelfViewModel, Genre) async -> Void
-    @JavaIgnore public let onSetIcon: @MainActor (String?) async -> Void
+    public let onOpen: @MainActor (Book) -> Void
+    public let onSelect: @MainActor ([Book]) -> Void
+    public let onShareLinks: @MainActor ([URL]) -> Void
+    public let onVerify: @MainActor (String?, Int64?) -> Void
+    public let onShare: @MainActor (ShelfViewModel, Genre) async -> Void
+    public let onSetIcon: @MainActor (String?) async -> Void
 
     public init(
       onOpen: @escaping @MainActor (Book) -> Void = { _ in },
@@ -102,7 +101,6 @@ public final class ShelfViewModel {
   #if os(Android)
     /// Shape: Android-only API on a view model.
     /// Gap: see `Platform.androidOnly()`.
-    @JavaIgnore
     public func androidBackPressed() {}
   #endif
 }

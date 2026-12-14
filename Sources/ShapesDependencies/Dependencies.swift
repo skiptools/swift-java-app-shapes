@@ -2,7 +2,6 @@ import Foundation
 import ShapesClients
 import ShapesModels
 import ShapesUtil
-import SwiftJavaAnnotations
 
 /// Shape: the dependencies a view model reads.
 public struct Dependencies: Sendable {

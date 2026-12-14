@@ -1,6 +1,5 @@
 import Foundation
 import ShapesUtil
-import SwiftJavaAnnotations
 
 public typealias VoidCallback = @MainActor () -> Void
 

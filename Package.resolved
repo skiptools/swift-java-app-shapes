@@ -1,5 +1,5 @@
 {
-  "originHash" : "733d98037b55ebe610bd593aee50dda3cd3b2c56871a7e565f37510cd133fe4c",
+  "originHash" : "d59a0a5cf93914e354ce1887a488cf2b352296ae4dc8c8d4bdbea91685fe53c5",
   "pins" : [
     {
       "identity" : "opencombine",
@@ -22,10 +22,10 @@
     {
       "identity" : "swift-binding-generator-core",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/skiptools/swift-binding-generator-core",
+      "location" : "https://github.com/swiftlang/swift-binding-generator-core",
       "state" : {
-        "branch" : "skip/integration",
-        "revision" : "9435b9f87c5d7b0d6d200af335da3b5ef5a4ce74"
+        "branch" : "main",
+        "revision" : "c032be8fc329bc96471d14f01e29054df730ef32"
       }
     },
     {
@@ -38,12 +38,21 @@
       }
     },
     {
+      "identity" : "swift-java",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/swiftlang/swift-java",
+      "state" : {
+        "branch" : "main",
+        "revision" : "096d0a0fd11a4bde87e2d6525951bd91d2bb693f"
+      }
+    },
+    {
       "identity" : "swift-java-jni-core",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/swiftlang/swift-java-jni-core",
       "state" : {
         "branch" : "main",
-        "revision" : "b440a0be98381550cf189c903782e817619ffa05"
+        "revision" : "47445d5b7fdf6bd03798694702e3231c9d62804c"
       }
     },
     {
@@ -51,8 +60,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-log",
       "state" : {
-        "revision" : "e3da04078777e6a1b72ce19981fbd6539b0847d8",
-        "version" : "1.17.0"
+        "revision" : "a8e21d20ba39cdcbd148faf0ea78c7c28206449c",
+        "version" : "1.18.0"
       }
     },
     {
@@ -78,8 +87,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/swift-system",
       "state" : {
-        "revision" : "869129b7bf4ecc57b97d0193ad29690ca2134750",
-        "version" : "1.8.1"
+        "revision" : "97add3185a407c9c2a8b5a09578c49bda2706dba",
+        "version" : "1.9.1"
       }
     }
   ],

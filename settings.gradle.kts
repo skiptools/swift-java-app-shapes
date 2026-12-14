@@ -12,14 +12,11 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-    }
-}
-
-// SwiftKitCore, the Java runtime for jextract's bindings, comes from the swift-java submodule
-// (skiptools/swift-java, skip/integration): it isn't published to Maven Central.
-includeBuild("swift-java") {
-    dependencySubstitution {
-        substitute(module("org.swift.swiftkit:swiftkit-core")).using(project(":SwiftKitCore"))
+        // swiftkit-core, the Java runtime of jextract's bindings: swift-java's main branch publishes
+        // snapshots here; no release is on Maven Central yet.
+        maven("https://central.sonatype.com/repository/maven-snapshots/") {
+            mavenContent { snapshotsOnly() }
+        }
     }
 }
 

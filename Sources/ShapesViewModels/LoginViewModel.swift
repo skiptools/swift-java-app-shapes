@@ -4,18 +4,15 @@ import ShapesClients
 import ShapesDependencies
 import ShapesModels
 import ShapesUtil
-import SwiftJavaAnnotations
 
-@JavaExport
+/// Gap: jextract's thunks call `@MainActor` API from nonisolated code, which doesn't compile
+/// (swiftlang/swift-java#961). This file isn't extracted (`swiftFilterExclude`).
 @MainActor
 @Observable
 public final class LoginViewModel {
   /// Shape: callbacks typed with another module's `@MainActor` typealias, with defaults.
-  @JavaExport
   public struct Callbacks: @unchecked Sendable {
-    @JavaIgnore
     public let didLogin: VoidCallback
-    @JavaIgnore
     public let didCancel: VoidCallback
 
     public init(didLogin: @escaping VoidCallback = {}, didCancel: @escaping VoidCallback = {}) {
