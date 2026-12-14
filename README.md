@@ -46,7 +46,7 @@ jvm/, android/           the Gradle projects that build the package and run the 
 
 ```bash
 git clone https://github.com/skiptools/swift-java-app-shapes.git
-swift test                          # Swift tests (SWIFT_JAVA_BUILD=1 swift test: with jextract)
+swift test                          # Swift tests (SWIFT_JAVA_BUILD=1 swift test --disable-sandbox: with jextract)
 ./gradlew :jvm:test                 # macOS: Kotlin tests on the JVM (builds the package with jextract)
 xcodebuild -scheme swift-java-app-shapes -destination 'generic/platform=iOS Simulator' build
 scripts/android-tests.sh            # Kotlin tests on an Android emulator
@@ -80,7 +80,8 @@ What this package sets up, and what an app would too:
 - **The Swift SDK for Android** needs the swift.org toolchain of its version first on `PATH`: swift-java's
   build plugins run `swift` themselves.
 - **Kotlin implementations of Swift protocols** need `enableJavaCallbacks`, which runs Gradle, javac and
-  wrap-java inside the SwiftPM build, with its sandbox disabled.
+  wrap-java inside the SwiftPM build. Gradle downloads itself and its dependencies there, so the build
+  needs `--disable-sandbox` and the network.
 - **What isn't for Java** can only be left out by file or type (`swiftFilterExclude`) or by making it
   `package`: jextract exports every `public` declaration it can.
 

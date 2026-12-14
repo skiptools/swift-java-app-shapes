@@ -18,7 +18,8 @@ jobs:
       - name: Swift tests (without swift-java)
         run: swift test
       - name: Swift tests (with jextract)
-        run: swift test
+        # enableJavaCallbacks runs Gradle inside the build, which downloads it: no sandbox.
+        run: swift test --disable-sandbox
         env:
           SWIFT_JAVA_BUILD: 1
       - name: Kotlin tests (JVM, macOS)
