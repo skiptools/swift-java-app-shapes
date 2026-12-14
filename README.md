@@ -1,5 +1,9 @@
 # swift-java app shapes
 
+> This is the `kotlin-output` branch: the package on a fork of swift-java with a proposed Kotlin output
+> mode ([swiftlang/swift-java#989](https://github.com/swiftlang/swift-java/issues/989)).
+> [`main`](https://github.com/skiptools/swift-java-app-shapes) uses upstream swift-java as published, and lists its gaps.
+
 A small Swift package with the code shapes of a production app whose Swift code runs on iOS and Android,
 and whose Android UI is Kotlin. [swift-java](https://github.com/swiftlang/swift-java)'s jextract (JNI mode)
 generates the bindings, and Kotlin tests exercise them on the JVM and on an Android emulator.
@@ -67,7 +71,7 @@ something. Shapes it doesn't handle yet are marked `@JavaIgnore` with a `// Gap:
 ## Running it
 
 ```bash
-git clone --recurse-submodules https://github.com/skiptools/swift-java-app-shapes.git
+git clone --recurse-submodules --branch kotlin-output https://github.com/skiptools/swift-java-app-shapes.git
 swift test                          # Swift tests (SWIFT_JAVA_BUILD=1 swift test: with jextract)
 ./gradlew :jvm:test                 # macOS: Kotlin tests on the JVM (builds the package with jextract)
 xcodebuild -scheme swift-java-app-shapes -destination 'generic/platform=iOS Simulator' build
