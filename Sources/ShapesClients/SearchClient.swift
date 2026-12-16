@@ -16,10 +16,9 @@ extension SearchClient {
 }
 
 /// Shape: a conformer.
-/// Gap: jextract prints a protocol extension's members into the Java interface as abstract methods, so a
-/// conformer's Java class doesn't compile unless the conformer declares them itself. And an extension
-/// member implementing a requirement is printed twice. So the mock declares `name` and `uid()`, and the
-/// extension doesn't implement `name`.
+/// Gap: jextract doesn't export a protocol extension's members, so Kotlin can't call `uid()`. When one
+/// implements a requirement, the conformer's Java class doesn't compile: it lacks that method. So the mock
+/// declares `name` itself.
 public final class SearchClientMock: SearchClient {
   public let id: String
   public var name: String { "search \(id)" }
@@ -35,9 +34,5 @@ public final class SearchClientMock: SearchClient {
       throw LibraryError.notFound(id: query)
     }
     return books.filter { $0.title.localizedCaseInsensitiveContains(query) }
-  }
-
-  public func uid() -> String {
-    "\(id)::uid"
   }
 }

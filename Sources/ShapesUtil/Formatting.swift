@@ -19,7 +19,8 @@ public enum Formatting {
   }
 
   /// Shape: an `@autoclosure` argument, evaluated only when needed.
-  public static func describe(_ value: @autoclosure () -> String, when condition: Bool) -> String {
+  /// Gap: jextract passes a closure where the call expects an expression, and the Swift doesn't compile.
+  package static func describe(_ value: @autoclosure () -> String, when condition: Bool) -> String {
     condition ? value() : ""
   }
 }

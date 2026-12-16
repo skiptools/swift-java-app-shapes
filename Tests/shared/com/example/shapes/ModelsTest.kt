@@ -51,6 +51,7 @@ class ModelsTest {
         assertEquals("image https://example.com/c.png", Cover.init(ImageCover.init(url)).summary)
         assertEquals("https://example.com/c.png", ImageCover.init(url).url.absoluteString)
         assertEquals("Title", TextCover.init("Title").title)
+        assertEquals("Untitled", Cover.getPlaceholderTitle())
 
         val availability = Availability.init(true, "Now")
         assertTrue(availability.isLive)
@@ -69,6 +70,7 @@ class ModelsTest {
         assertEquals(3, range.short)
         assertEquals(7, range.wait_())
         assertEquals(2, Formatting.getDefaultPrecision())
+        assertEquals(listOf(", ", " · "), Formatting.getSeparators().toList())
         // No default arguments: Kotlin passes every argument.
         assertEquals("50%", Formatting.percent(0.5, 0))
         assertEquals("12.3%", Formatting.percent(0.1234, 1))

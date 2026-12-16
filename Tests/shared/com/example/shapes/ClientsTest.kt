@@ -24,7 +24,6 @@ class ClientsTest {
     fun asyncRequirementsReturnFutures() {
         val search: SearchClient = SearchClientMock.init("mock", books)
         assertEquals("search mock", search.name)
-        assertEquals("mock::uid", search.uid())
         assertEquals("mock", search.id)
         assertEquals(1, search.search("untitled").get(5, TimeUnit.SECONDS).size)
         assertEquals(0, runBlocking { search.search("cosmos").await() }.size)
@@ -59,15 +58,16 @@ class ClientsTest {
     }
 
     @Test
-    fun cancellingAFutureDoesNotCancelTheSwiftTask() {
+    fun cancellingAFutureCancelsTheSwiftTask() {
         val progress = DownloadProgress.init()
         val waiting = progress.waitUntilComplete()
         assertTrue(waiting.cancel(true))
         assertFailsWith<CancellationException> { waiting.get() }
-        Thread.sleep(200)
-        // Gap: the Swift task keeps running until it finishes by itself.
-        assertEquals(0, progress.cancellations)
-        progress.advance(1.0)
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+        while (progress.cancellations == 0L && System.nanoTime() < deadline) {
+            Thread.sleep(10)
+        }
+        assertEquals(1, progress.cancellations)
     }
 
     @Test

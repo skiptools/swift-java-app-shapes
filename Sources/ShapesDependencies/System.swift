@@ -8,7 +8,7 @@ public struct System: @unchecked Sendable {
   public let scheme: () -> Scheme
   public let appName: () -> String
 
-  /// Gap: jextract treats `@autoclosure` parameters as ordinary closures, and the Swift doesn't compile.
+  /// Gap: jextract passes a closure where the call expects an expression, and the Swift doesn't compile.
   package init(
     scheme: @autoclosure @escaping () -> Scheme, appName: @autoclosure @escaping () -> String
   ) {

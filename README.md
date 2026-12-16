@@ -102,7 +102,7 @@ state.connect(Optional.of(Reader.init("Ada"))).get()
 val error = assertFailsWith<ExecutionException> { state.borrow(book).get() }
 assertIs<SwiftErrorException>(error.cause)
 
-// cancelling the future doesn't cancel the Swift task
+// cancelling the future cancels the Swift task
 progress.waitUntilComplete().cancel(true)
 
 Formatting.percent(0.5, 0)   // no default arguments
@@ -122,23 +122,23 @@ only `public` API), its file is in `swiftFilterExclude`, or its module builds in
 | Shape | What fails | Workaround | Upstream |
 |---|---|---|---|
 | `#if os(Android)` API (`Platform.androidOnly()`) | the thunks don't keep the condition, so a macOS build gets a thunk for Android-only API | `package` | |
-| Arrays of arrays of entities (`Shelf.sections`, `Shelf.merge`) | jextract stops with an assertion | `package` | |
+| Arrays of arrays of entities (`Shelf.sections`, `Shelf.merge`) | jextract stops with an assertion | `package` | [#992](https://github.com/swiftlang/swift-java/pull/992) |
 | A stored property and a computed one that map to the same Java name (`live` and `isLive`) | the same thunk twice | `package` | |
 | A static and an instance property with the same name (`Availability.title`) | two `getTitle()` methods | `package` | |
 | Overloads that differ only in pointer types (`Cover.init(image:)`, `Cover.init(text:)`) | the same native symbol twice | `package` | |
 | A parameter named `result` (`Review.init(result:comment:)`) | clashes with the thunk's own local | `package` | [#986](https://github.com/swiftlang/swift-java/pull/986) |
 | `[Int64]?` and optional labeled tuple results (`Shelf.pageCounts`, `Book.pageRange`) | the Java doesn't compile | `package` | [#987](https://github.com/swiftlang/swift-java/pull/987) |
-| A protocol extension's members (`SearchClient.name`, `uid()`) | printed into the Java interface as abstract methods, and twice when they implement a requirement | the mock declares them itself | |
+| A protocol extension member implementing a requirement (`SearchClient.name`) | the conformer's Java class doesn't have it, so it doesn't compile | the mock declares `name` itself | [#948](https://github.com/swiftlang/swift-java/issues/948) |
 | A requirement taking a closure (`NotificationsClient.onAuthError`) | the Swift calling a Kotlin implementation, and the conformer's Java class, don't compile | file excluded | |
-| An extension of another module's type (`Book.shareText()`) | jextract wraps `Book` again in the extending module, and wrap-java maps both classes to `JavaBook` | file excluded | |
-| Dictionaries and sets of another module's types (`CatalogClient.all()`, `ids()`, `AppState.shelves`) | the thunks use that module's type bridges, which aren't public | `package` | |
+| An extension of another module's type (`Book.shareText()`) | jextract wraps `Book` again in the extending module, and wrap-java maps both classes to `JavaBook` | file excluded | [#995](https://github.com/swiftlang/swift-java/pull/995), and wrap-java's name clash |
+| Dictionaries and sets of another module's types (`CatalogClient.all()`, `ids()`, `AppState.shelves`) | the thunks use that module's type bridges, which aren't public | `package` | [#991](https://github.com/swiftlang/swift-java/pull/991) |
 | Requirements taking `[String: Any]` or `[AnyHashable: Any]` (`AnalyticsClient`) | skipped, so the Swift wrapping a Kotlin implementation doesn't conform | file excluded | |
 | An `async` requirement of a protocol Kotlin implements (`DeviceClient.verify`) | wrap-java generates no `verify`, and under Swift 6 the wrapper isn't `Sendable` | file excluded | |
 | Another module's protocols as properties (`Clients`) | their box classes aren't public | file excluded | [#988](https://github.com/swiftlang/swift-java/pull/988) |
 | An enum case with a closure payload (`SortPolicy.custom`) | the Java names the closure's interface two ways | file excluded | [#985](https://github.com/swiftlang/swift-java/pull/985) |
 | An enum case with an `any Error` payload (`LibraryError.failed`) | `getCase` passes an arena to a method that takes none | file excluded | |
-| `@autoclosure @escaping` parameters (`System.init`) | treated as ordinary closures | `package` | [core#26](https://github.com/swiftlang/swift-binding-generator-core/pull/26) |
-| `async` functions taking an entity (`AppState.connect`, `borrow`) | the thunks fail Swift 6's data-race checks | Swift 5 mode | |
+| `@autoclosure` parameters (`System.init`, `Formatting.describe(_:when:)`) | the thunk passes a closure where the call expects an expression | `package` | [#990](https://github.com/swiftlang/swift-java/pull/990) |
+| `async` functions taking an entity (`AppState.connect`, `borrow`) | the thunks fail Swift 6's data-race checks | Swift 5 mode | [#967](https://github.com/swiftlang/swift-java/pull/967) |
 | `@MainActor` API (`LoginViewModel`, `ShelfViewModel`, `MainLoop.run`) | called from nonisolated code | files excluded; `MainLoop.run`, a test helper, isn't `@MainActor` | [#961](https://github.com/swiftlang/swift-java/issues/961) |
 
 So these aren't extracted at all: `LibraryError`, `SortPolicy`, `AnalyticsClient`, `AnalyticsInput`,
@@ -158,8 +158,7 @@ These build, but the Java has no method for them:
 | `DownloadProgress.publisher` | Combine (expected: it's for Swift) | |
 | `LifecycleObserverFactory.init(makeObserver:)` | a closure returning a protocol | |
 | `System.scheme`, `System.appName` | properties holding closures | |
-| `Formatting.describe(_:when:)` | a non-escaping `@autoclosure` parameter | [core#26](https://github.com/swiftlang/swift-binding-generator-core/pull/26) |
-| `Formatting.separators`, `Cover.placeholderTitle` | no type annotation: an array literal, a property of a new value | [core#25](https://github.com/swiftlang/swift-binding-generator-core/pull/25) |
+| `SearchClient.uid()` | a protocol extension member | [#948](https://github.com/swiftlang/swift-java/issues/948) |
 | `AppState.launchCount`, `StateValue.init`, `StateValue.value` | a generic type | |
 | `Formatting.dateFormatter()` | `DateFormatter` (expected: it's for Swift) | |
 | `Dependencies.clients`, `Dependencies.init(clients:system:state:)` | `Clients` isn't extracted | |
@@ -182,11 +181,12 @@ These work, with Java's shapes rather than Kotlin's; the
 Kotlin ones.
 
 - Optionals are `Optional` and `OptionalLong`, not nullable types.
-- `async` functions return a `CompletableFuture`. Cancelling it doesn't cancel the Swift task
-  (`ClientsTest.cancellingAFutureDoesNotCancelTheSwiftTask`), and Swift errors arrive wrapped in an
+- `async` functions return a `CompletableFuture`, and Swift errors arrive wrapped in an
   `ExecutionException`. An error whose type isn't extracted is a generic `SwiftErrorException`.
+  Cancelling the future cancels the Swift task (`ClientsTest.cancellingAFutureCancelsTheSwiftTask`).
 - Enums without payloads are classes with factory methods (`Genre.fiction()`), not Java enums.
-- `Message.getCase` needs an arena: it has no overload without one.
+- `Message.getCase` needs an arena: it has no overload without one
+  ([#994](https://github.com/swiftlang/swift-java/pull/994) adds one).
 - Foundation values are classes jextract generates in the module's package (`URL`, `Date`, `Data`), and
   `URL.init` returns an `Optional`.
 - Sets and dictionaries are `SwiftSet` and `SwiftDictionaryMap`: Kotlin reads them but can't create them.
@@ -195,5 +195,3 @@ Kotlin ones.
 
 - Swift API meant only for Swift (`Book.decode`, `Book.rawPayload`, `StateValue`) is exported too: there's
   no per-declaration opt-out yet ([#951](https://github.com/swiftlang/swift-java/pull/951) adds `@JavaIgnore`).
-- `package` doesn't hide a member of a public protocol's extension: jextract treats every member there as
-  public.

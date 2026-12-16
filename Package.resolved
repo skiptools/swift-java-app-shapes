@@ -1,5 +1,5 @@
 {
-  "originHash" : "d59a0a5cf93914e354ce1887a488cf2b352296ae4dc8c8d4bdbea91685fe53c5",
+  "originHash" : "1aeb19b739cb847c270ff87d0bb1c286efd93eac916b91d69b0e6837dd25acb6",
   "pins" : [
     {
       "identity" : "opencombine",
@@ -25,7 +25,7 @@
       "location" : "https://github.com/swiftlang/swift-binding-generator-core",
       "state" : {
         "branch" : "main",
-        "revision" : "c032be8fc329bc96471d14f01e29054df730ef32"
+        "revision" : "c0509bbbea521d496cc4b9fc219859d60c05063e"
       }
     },
     {
@@ -43,7 +43,7 @@
       "location" : "https://github.com/swiftlang/swift-java",
       "state" : {
         "branch" : "main",
-        "revision" : "096d0a0fd11a4bde87e2d6525951bd91d2bb693f"
+        "revision" : "95f6c9f2d9d7f19e9becac204435cee8f25b6ce8"
       }
     },
     {
